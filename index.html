@@ -1,0 +1,2877 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>⚡ SmartEnergy India — Electricity Usage Analyzer</title>
+  <meta name="description"
+    content="AI-powered electricity monitoring system for Indian households. Track daily appliance usage, calculate monthly bills in ₹, and get smart energy-saving suggestions.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    /* ===================== ROOT ===================== */
+    :root {
+      --bg: #050a18;
+      --bg2: #0d1526;
+      --bg3: #111b36;
+      --card: rgba(255, 255, 255, 0.04);
+      --card-h: rgba(255, 255, 255, 0.07);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-a: rgba(0, 212, 255, 0.3);
+      --accent: #00d4ff;
+      --accent-d: #0099cc;
+      --accent-g: rgba(0, 212, 255, 0.12);
+      --warn: #ff6b35;
+      --warn-g: rgba(255, 107, 53, 0.12);
+      --success: #00e676;
+      --success-g: rgba(0, 230, 118, 0.12);
+      --gold: #ffd700;
+      --purple: #7c3aed;
+      --purple-g: rgba(124, 58, 237, 0.15);
+      --txt: #fff;
+      --txt2: rgba(255, 255, 255, 0.6);
+      --txt3: rgba(255, 255, 255, 0.35);
+      --r: 16px;
+      --r-sm: 8px;
+      --r-lg: 24px;
+      --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      --glow: 0 0 24px rgba(0, 212, 255, 0.18);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--txt);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
+
+    /* ===================== PAGE SYSTEM ===================== */
+    .page {
+      display: none !important;
+    }
+
+    .page.active {
+      display: block !important;
+    }
+
+    /* ===================== NAVBAR ===================== */
+    #navbar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background: rgba(5, 10, 24, 0.92);
+      backdrop-filter: blur(24px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      height: 64px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    #navbar.vis {
+      display: flex;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .nav-brand .bolt {
+      font-size: 1.6rem;
+      animation: pulse 2.5s infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        transform: scale(1)
+      }
+
+      50% {
+        transform: scale(1.1)
+      }
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .nav-info .nm {
+      font-size: .9rem;
+      font-weight: 600;
+    }
+
+    .nav-info .loc {
+      font-size: .72rem;
+      color: var(--txt2);
+    }
+
+    .nav-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: .85rem;
+      flex-shrink: 0;
+    }
+
+    /* ===================== BUTTONS ===================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 22px;
+      border-radius: var(--r-sm);
+      font-family: 'Inter', sans-serif;
+      font-size: .9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all .2s;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-d));
+      color: #000;
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--glow);
+    }
+
+    .btn-secondary {
+      background: var(--card);
+      color: var(--txt);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-a);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, var(--success), #00c853);
+      color: #000;
+      width: 100%;
+    }
+
+    .btn-danger {
+      background: rgba(255, 59, 48, .12);
+      color: #ff6b6b;
+      border: 1px solid rgba(255, 59, 48, .25);
+    }
+
+    .btn-sm {
+      padding: 7px 14px;
+      font-size: .8rem;
+      width: auto;
+    }
+
+    /* ===================== FORMS ===================== */
+    .fg {
+      margin-bottom: 18px;
+    }
+
+    .fg label {
+      display: block;
+      font-size: .82rem;
+      font-weight: 500;
+      color: var(--txt2);
+      margin-bottom: 7px;
+    }
+
+    .fg input,
+    .fg select {
+      width: 100%;
+      padding: 11px 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      color: var(--txt);
+      font-family: 'Inter', sans-serif;
+      font-size: .92rem;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .fg input:focus,
+    .fg select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-g);
+    }
+
+    .fg select option {
+      background: #1a2744;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .msg {
+      padding: 10px 14px;
+      border-radius: var(--r-sm);
+      font-size: .84rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .msg.err {
+      background: rgba(255, 59, 48, .1);
+      border: 1px solid rgba(255, 59, 48, .3);
+      color: #ff6b6b;
+      display: block;
+    }
+
+    .msg.ok {
+      background: var(--success-g);
+      border: 1px solid rgba(0, 230, 118, .3);
+      color: var(--success);
+      display: block;
+    }
+
+    /* ===================== AUTH PAGE ===================== */
+    #page-auth {
+      display: flex !important;
+      min-height: 100vh;
+    }
+
+    #page-auth.page:not(.active) {
+      display: none !important;
+    }
+
+    .auth-left {
+      flex: 1;
+      min-width: 0;
+      background: linear-gradient(145deg, #050a18 0%, #0b1a3a 50%, #050e20 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .auth-left::before {
+      content: '';
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 212, 255, 0.07) 0%, transparent 70%);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .auth-left::after {
+      content: '';
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(124, 58, 237, 0.08) 0%, transparent 70%);
+      bottom: 10%;
+      right: 5%;
+    }
+
+    .auth-brand {
+      text-align: center;
+      z-index: 1;
+      position: relative;
+    }
+
+    .auth-brand .logo {
+      font-size: 80px;
+      display: block;
+      margin-bottom: 16px;
+    }
+
+    .auth-brand h1 {
+      font-size: 2.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #00d4ff 30%, #7c3aed);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+    }
+
+    .auth-brand p {
+      color: var(--txt2);
+      font-size: .98rem;
+      max-width: 320px;
+      line-height: 1.6;
+      margin: 0 auto;
+    }
+
+    .auth-feats {
+      margin-top: 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 1;
+      position: relative;
+    }
+
+    .auth-feat {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--txt2);
+      font-size: .88rem;
+    }
+
+    .auth-feat .ic {
+      font-size: 1.2rem;
+      width: 28px;
+      text-align: center;
+    }
+
+    .auth-right {
+      width: 460px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      background: var(--bg2);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 390px;
+    }
+
+    .auth-tabs {
+      display: flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 4px;
+      margin-bottom: 28px;
+    }
+
+    .a-tab {
+      flex: 1;
+      padding: 9px;
+      text-align: center;
+      cursor: pointer;
+      border-radius: 12px;
+      font-size: .88rem;
+      font-weight: 500;
+      color: var(--txt2);
+      transition: all .2s;
+    }
+
+    .a-tab.active {
+      background: var(--accent);
+      color: #000;
+    }
+
+    .auth-form {
+      display: none;
+    }
+
+    .auth-form.active {
+      display: block;
+    }
+
+    .demo-box {
+      margin-top: 20px;
+      padding: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+    }
+
+    .demo-box h4 {
+      font-size: .72rem;
+      color: var(--txt3);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: 10px;
+    }
+
+    .demo-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: .8rem;
+      color: var(--txt2);
+      margin-bottom: 6px;
+    }
+
+    .demo-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .demo-row code {
+      color: var(--accent);
+      font-family: monospace;
+      font-size: .78rem;
+      cursor: pointer;
+    }
+
+    .demo-row code:hover {
+      text-decoration: underline;
+    }
+
+    /* ===================== ONBOARDING ===================== */
+    #page-onboard {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      background: radial-gradient(ellipse at top center, rgba(0, 212, 255, 0.05) 0%, transparent 60%);
+    }
+
+    .ob-wrap {
+      width: 100%;
+      max-width: 740px;
+    }
+
+    .ob-progress {
+      display: flex;
+      align-items: center;
+      margin-bottom: 36px;
+    }
+
+    .ob-step-wrap {
+      display: flex;
+      align-items: center;
+      flex: 1;
+    }
+
+    .step-dot {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .85rem;
+      font-weight: 700;
+      border: 2px solid var(--border);
+      color: var(--txt3);
+      background: var(--bg2);
+      transition: all .3s;
+    }
+
+    .step-dot.cur {
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 14px var(--accent-g);
+    }
+
+    .step-dot.done {
+      border-color: var(--success);
+      background: var(--success);
+      color: #000;
+    }
+
+    .step-line {
+      flex: 1;
+      height: 2px;
+      background: var(--border);
+      transition: background .3s;
+    }
+
+    .step-line.done {
+      background: var(--success);
+    }
+
+    .ob-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 48px;
+      backdrop-filter: blur(20px);
+    }
+
+    .ob-step {
+      display: none;
+    }
+
+    .ob-step.active {
+      display: block;
+    }
+
+    .ob-title {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .ob-sub {
+      color: var(--txt2);
+      margin-bottom: 30px;
+      font-size: .9rem;
+    }
+
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 14px;
+    }
+
+    .app-count-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: border-color .2s;
+    }
+
+    .app-count-card:hover {
+      border-color: var(--border-a);
+    }
+
+    .app-icon {
+      font-size: 1.5rem;
+    }
+
+    .app-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .app-name {
+      font-size: .82rem;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .app-w {
+      font-size: .72rem;
+      color: var(--txt3);
+    }
+
+    .cnt-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cnt-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--txt);
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all .2s;
+    }
+
+    .cnt-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .cnt-val {
+      min-width: 18px;
+      text-align: center;
+      font-weight: 700;
+      font-size: .9rem;
+    }
+
+    .rev-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    .rev-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      background: var(--bg2);
+      border-radius: var(--r-sm);
+    }
+
+    .rev-lbl {
+      flex: 1;
+      font-size: .88rem;
+    }
+
+    .rev-w {
+      font-size: .8rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .ob-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .ob-actions .btn {
+      flex: 1;
+    }
+
+    .tariff-hint {
+      font-size: .82rem;
+      color: var(--accent);
+      margin-top: -10px;
+      margin-bottom: 14px;
+    }
+
+    /* ===================== DASHBOARD LAYOUT ===================== */
+    .dash {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 28px 32px;
+    }
+
+    .tab-bar {
+      display: flex;
+      gap: 4px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 4px;
+      margin-bottom: 28px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      padding: 9px 18px;
+      border-radius: 12px;
+      border: none;
+      background: none;
+      color: var(--txt2);
+      font-family: 'Inter', sans-serif;
+      font-size: .88rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all .2s;
+    }
+
+    .tab-btn:hover {
+      color: var(--txt);
+      background: var(--card-h);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #000;
+    }
+
+    .tab-pane {
+      display: none;
+      animation: fadeUp .35s ease;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ===================== STAT CARDS ===================== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 22px;
+      position: relative;
+      overflow: hidden;
+      transition: transform .2s, border-color .2s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-a);
+    }
+
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      top: -20px;
+      right: -20px;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      opacity: .06;
+    }
+
+    .sc-blue::after {
+      background: var(--accent);
+    }
+
+    .sc-orange::after {
+      background: var(--warn);
+    }
+
+    .sc-green::after {
+      background: var(--success);
+    }
+
+    .sc-purple::after {
+      background: var(--purple);
+    }
+
+    .s-icon {
+      font-size: 1.7rem;
+      margin-bottom: 10px;
+    }
+
+    .s-val {
+      font-size: 1.9rem;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .sc-blue .s-val {
+      color: var(--accent);
+    }
+
+    .sc-orange .s-val {
+      color: var(--warn);
+    }
+
+    .sc-green .s-val {
+      color: var(--success);
+    }
+
+    .sc-purple .s-val {
+      color: var(--purple);
+    }
+
+    .s-lbl {
+      font-size: .76rem;
+      color: var(--txt2);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+
+    .s-sub {
+      font-size: .74rem;
+      color: var(--txt3);
+      margin-top: 5px;
+    }
+
+    /* ===================== CHART CARDS ===================== */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .charts-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .chart-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 22px;
+    }
+
+    .chart-card.glow {
+      box-shadow: 0 0 30px rgba(0, 212, 255, 0.05);
+    }
+
+    .chart-card.purple-glow {
+      background: linear-gradient(135deg, var(--purple-g), var(--accent-g));
+      border-color: rgba(124, 58, 237, .25);
+    }
+
+    .chart-hdr {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .chart-title {
+      font-size: .98rem;
+      font-weight: 600;
+    }
+
+    .chart-sub {
+      font-size: .75rem;
+      color: var(--txt2);
+      margin-top: 2px;
+    }
+
+    /* ===================== BILL BREAKDOWN ===================== */
+    .bill-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .b-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .b-lbl {
+      font-size: .86rem;
+      color: var(--txt2);
+    }
+
+    .b-val {
+      font-size: .92rem;
+      font-weight: 600;
+    }
+
+    .b-row.total {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      margin-top: 4px;
+    }
+
+    .b-row.total .b-lbl {
+      color: var(--txt);
+      font-weight: 600;
+      font-size: .95rem;
+    }
+
+    .b-row.total .b-val {
+      color: var(--accent);
+      font-size: 1.4rem;
+    }
+
+    /* ===================== DAILY ENTRY ===================== */
+    .sec-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .sec-sub {
+      font-size: .86rem;
+      color: var(--txt2);
+      margin-bottom: 22px;
+    }
+
+    .entry-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .date-pill {
+      font-size: .84rem;
+      color: var(--txt2);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: var(--r-sm);
+    }
+
+    .live-bar {
+      background: linear-gradient(135deg, rgba(0, 212, 255, 0.08), rgba(0, 212, 255, 0.03));
+      border: 1px solid var(--border-a);
+      border-radius: var(--r);
+      padding: 20px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+      text-align: center;
+    }
+
+    .live-val {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .live-lbl {
+      font-size: .72rem;
+      color: var(--txt2);
+      margin-top: 3px;
+    }
+
+    .entry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .entry-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: border-color .2s;
+    }
+
+    .entry-card:hover {
+      border-color: var(--border-a);
+    }
+
+    .e-icon {
+      font-size: 1.8rem;
+      flex-shrink: 0;
+    }
+
+    .e-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .e-name {
+      font-size: .88rem;
+      font-weight: 600;
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .e-watts {
+      font-size: .74rem;
+      color: var(--txt3);
+    }
+
+    .e-input {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .e-input input {
+      width: 60px;
+      padding: 7px 8px;
+      text-align: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      color: var(--txt);
+      font-family: 'Inter', sans-serif;
+      font-size: .9rem;
+      outline: none;
+    }
+
+    .e-input input:focus {
+      border-color: var(--accent);
+    }
+
+    .e-input span {
+      font-size: .76rem;
+      color: var(--txt2);
+    }
+
+    .entry-btns {
+      display: flex;
+      gap: 12px;
+    }
+
+    /* ===================== HISTORY ===================== */
+    .htable {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .htable th {
+      padding: 11px 14px;
+      text-align: left;
+      font-size: .74rem;
+      font-weight: 600;
+      color: var(--txt3);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .htable td {
+      padding: 13px 14px;
+      font-size: .87rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .htable tr:hover td {
+      background: var(--card);
+    }
+
+    .badge {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: .74rem;
+      font-weight: 600;
+    }
+
+    .badge-green {
+      background: var(--success-g);
+      color: var(--success);
+    }
+
+    .badge-gold {
+      background: rgba(255, 215, 0, .1);
+      color: var(--gold);
+    }
+
+    .badge-red {
+      background: var(--warn-g);
+      color: var(--warn);
+    }
+
+    /* ===================== AI INSIGHTS ===================== */
+    .insights-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .ins-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 22px;
+    }
+
+    .ins-title {
+      font-size: .98rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .sugg-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sugg-item {
+      display: flex;
+      gap: 12px;
+      padding: 14px;
+      background: var(--bg2);
+      border-radius: var(--r-sm);
+      border-left: 3px solid transparent;
+      transition: all .2s;
+    }
+
+    .sugg-item:hover {
+      background: var(--bg3);
+    }
+
+    .sugg-item.warn {
+      border-left-color: var(--warn);
+    }
+
+    .sugg-item.ok {
+      border-left-color: var(--success);
+    }
+
+    .sugg-item.info {
+      border-left-color: var(--accent);
+    }
+
+    .sugg-ic {
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+
+    .sugg-txt {
+      font-size: .84rem;
+      line-height: 1.5;
+    }
+
+    .sugg-save {
+      font-size: .78rem;
+      font-weight: 700;
+      color: var(--success);
+      margin-top: 4px;
+    }
+
+    .score-ring {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      border: 6px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+      transition: border-color .3s;
+    }
+
+    .score-ring.good {
+      border-color: var(--success);
+    }
+
+    .score-ring.avg {
+      border-color: var(--gold);
+    }
+
+    .score-ring.bad {
+      border-color: var(--warn);
+    }
+
+    .s-num {
+      font-size: 1.6rem;
+      font-weight: 800;
+    }
+
+    .s-sc {
+      font-size: .68rem;
+      color: var(--txt2);
+    }
+
+    .app-bar {
+      margin-bottom: 12px;
+    }
+
+    .app-bar-hdr {
+      display: flex;
+      justify-content: space-between;
+      font-size: .8rem;
+      margin-bottom: 4px;
+    }
+
+    .prog-track {
+      height: 5px;
+      background: var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .prog-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width .5s ease;
+    }
+
+    .pf-blue {
+      background: linear-gradient(90deg, var(--accent), var(--purple));
+    }
+
+    .pf-orange {
+      background: linear-gradient(90deg, var(--gold), var(--warn));
+    }
+
+    .pf-green {
+      background: var(--success);
+    }
+
+    /* ===================== ADMIN ===================== */
+    .atable {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .atable th {
+      padding: 11px 14px;
+      text-align: left;
+      font-size: .74rem;
+      font-weight: 600;
+      color: var(--txt3);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .atable td {
+      padding: 13px 14px;
+      font-size: .86rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .atable tr:hover td {
+      background: var(--card);
+    }
+
+    .watt-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .watt-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .watt-icon {
+      font-size: 1.8rem;
+      flex-shrink: 0;
+    }
+
+    .watt-info {
+      flex: 1;
+    }
+
+    .watt-name {
+      font-size: .84rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .watt-inp-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .watt-inp-row input {
+      width: 68px;
+      padding: 6px 8px;
+      text-align: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      color: var(--txt);
+      font-family: 'Inter', sans-serif;
+      font-size: .9rem;
+      outline: none;
+    }
+
+    .watt-inp-row input:focus {
+      border-color: var(--accent);
+    }
+
+    .watt-inp-row span {
+      font-size: .76rem;
+      color: var(--txt2);
+    }
+
+    .tariff-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 14px;
+    }
+
+    .tariff-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 18px;
+    }
+
+    .tariff-state {
+      font-size: .84rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .tariff-inp {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tariff-inp span {
+      font-size: .9rem;
+      color: var(--txt2);
+    }
+
+    .tariff-inp input {
+      width: 65px;
+      padding: 7px 8px;
+      text-align: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      color: var(--accent);
+      font-family: 'Inter', sans-serif;
+      font-size: .95rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .tariff-inp input:focus {
+      border-color: var(--accent);
+    }
+
+    .tariff-inp .unit {
+      font-size: .74rem;
+      color: var(--txt3);
+    }
+
+    .save-fab {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      z-index: 100;
+    }
+
+    .anomaly-card {
+      background: var(--bg2);
+      border: 1px solid rgba(255, 107, 53, .25);
+      border-radius: var(--r);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 12px;
+      transition: border-color .2s;
+    }
+
+    .anomaly-card:hover {
+      border-color: rgba(255, 107, 53, .5);
+    }
+
+    .an-icon {
+      font-size: 2rem;
+      flex-shrink: 0;
+    }
+
+    .an-info {
+      flex: 1;
+    }
+
+    .an-name {
+      font-size: .93rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .an-detail {
+      font-size: .8rem;
+      color: var(--txt2);
+    }
+
+    .an-val {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--warn);
+      text-align: center;
+    }
+
+    .an-unit {
+      font-size: .72rem;
+      color: var(--txt3);
+      text-align: center;
+    }
+
+    /* ===================== UTILITIES ===================== */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 22px;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 20px 0;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 56px 20px;
+      color: var(--txt2);
+    }
+
+    .empty .e-emoji {
+      font-size: 3rem;
+      margin-bottom: 14px;
+    }
+
+    .empty h3 {
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    .empty p {
+      font-size: .84rem;
+      color: var(--txt3);
+    }
+
+    .mb-24 {
+      margin-bottom: 24px;
+    }
+
+    .tc {
+      text-align: center;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      opacity: 0;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 13px 22px;
+      font-size: .88rem;
+      font-weight: 500;
+      z-index: 1000;
+      transition: all .3s;
+      pointer-events: none;
+      white-space: nowrap;
+      max-width: 90vw;
+    }
+
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    #toast.ok {
+      border-color: rgba(0, 230, 118, .35);
+      color: var(--success);
+    }
+
+    #toast.err {
+      border-color: rgba(255, 59, 48, .35);
+      color: #ff6b6b;
+    }
+
+    .warn-msg {
+      font-size: .82rem;
+      color: var(--gold);
+      background: rgba(255, 215, 0, .08);
+      border: 1px solid rgba(255, 215, 0, .2);
+      padding: 8px 14px;
+      border-radius: var(--r-sm);
+      margin-bottom: 14px;
+    }
+
+    /* ===================== RESPONSIVE ===================== */
+    @media (max-width: 1100px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .insights-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .charts-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      #page-auth {
+        flex-direction: column;
+      }
+
+      .auth-left {
+        min-height: 220px;
+        padding: 36px 24px;
+      }
+
+      .auth-feats {
+        display: none;
+      }
+
+      .auth-right {
+        width: 100%;
+      }
+
+      .dash {
+        padding: 16px;
+      }
+
+      .ob-card {
+        padding: 24px;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .live-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 500px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .auth-brand h1 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Toast -->
+  <div id="toast"></div>
+
+  <!-- ==================== NAVBAR ==================== -->
+  <nav id="navbar">
+    <div class="nav-brand">
+      <span class="bolt">⚡</span>
+      <span>SmartEnergy India</span>
+    </div>
+    <div class="nav-right">
+      <div class="nav-info" style="text-align:right">
+        <div class="nm" id="nav-nm">User</div>
+        <div class="loc" id="nav-loc">India</div>
+      </div>
+      <div class="nav-avatar" id="nav-av">U</div>
+      <button class="btn btn-secondary btn-sm" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- ==================== AUTH PAGE ==================== -->
+  <section id="page-auth" class="page active">
+    <div class="auth-left">
+      <div class="auth-brand">
+        <span class="logo">⚡</span>
+        <h1>SmartEnergy</h1>
+        <p>AI-powered electricity monitoring for Indian households 🇮🇳</p>
+      </div>
+      <div class="auth-feats">
+        <div class="auth-feat"><span class="ic">📊</span><span>Track daily appliance usage</span></div>
+        <div class="auth-feat"><span class="ic">💰</span><span>Calculate monthly bills in ₹</span></div>
+        <div class="auth-feat"><span class="ic">🧠</span><span>AI-powered energy saving tips</span></div>
+        <div class="auth-feat"><span class="ic">🗺️</span><span>State-wise tariff calculation</span></div>
+        <div class="auth-feat"><span class="ic">🚨</span><span>Anomaly detection & smart alerts</span></div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <div class="a-tab active" id="at-login" onclick="switchAuthTab('login')">Login</div>
+          <div class="a-tab" id="at-reg" onclick="switchAuthTab('reg')">Register</div>
+        </div>
+        <!-- Login -->
+        <div id="af-login" class="auth-form active">
+          <div id="login-msg" class="msg"></div>
+          <div class="fg"><label>Email Address</label><input type="email" id="l-email" placeholder="you@example.com">
+          </div>
+          <div class="fg"><label>Password</label><input type="password" id="l-pass" placeholder="Enter password"
+              onkeydown="if(event.key==='Enter')doLogin()"></div>
+          <button class="btn btn-primary" onclick="doLogin()">🔐 Sign In</button>
+          <div class="demo-box">
+            <h4>Quick Demo Access</h4>
+            <div class="demo-row"><span>👤 User</span><code
+                onclick="fillLogin('demo@energy.in','demo123')">demo@energy.in / demo123</code></div>
+            <div class="demo-row"><span>🛠️ Admin</span><code
+                onclick="fillLogin('admin@energy.in','admin123')">admin@energy.in / admin123</code></div>
+          </div>
+        </div>
+        <!-- Register -->
+        <div id="af-reg" class="auth-form">
+          <div id="reg-msg" class="msg"></div>
+          <div class="form-row">
+            <div class="fg"><label>Full Name</label><input type="text" id="r-name" placeholder="Priya Sharma"></div>
+            <div class="fg"><label>Household Members</label><input type="number" id="r-mem" min="1" max="20" value="4">
+            </div>
+          </div>
+          <div class="fg"><label>Email Address</label><input type="email" id="r-email" placeholder="you@example.com">
+          </div>
+          <div class="fg"><label>Password</label><input type="password" id="r-pass" placeholder="Min 6 characters">
+          </div>
+          <div class="fg"><label>State / Union Territory</label><select id="r-state"></select></div>
+          <button class="btn btn-primary" onclick="doRegister()">🚀 Create Account</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ONBOARDING ==================== -->
+  <section id="page-onboard" class="page">
+    <div class="ob-wrap">
+      <div class="ob-progress">
+        <div class="ob-step-wrap">
+          <div class="step-dot cur" id="sd1">1</div>
+          <div class="step-line" id="sl1"></div>
+          <div class="step-dot" id="sd2">2</div>
+          <div class="step-line" id="sl2"></div>
+          <div class="step-dot" id="sd3">3</div>
+        </div>
+      </div>
+      <div class="ob-card">
+        <!-- Step 1 -->
+        <div class="ob-step active" id="os1">
+          <div class="ob-title">🏠 Household Details</div>
+          <div class="ob-sub">Set up your home profile for accurate bill calculation</div>
+          <div class="form-row">
+            <div class="fg"><label>Full Name</label><input type="text" id="ob-name" placeholder="Your name"></div>
+            <div class="fg"><label>Household Members</label><input type="number" id="ob-mem" min="1" max="20" value="4">
+            </div>
+          </div>
+          <div class="fg"><label>State / Location (Used for Tariff Rate)</label><select id="ob-state"
+              onchange="refreshTariffHint()"></select></div>
+          <div class="tariff-hint" id="tariff-hint"></div>
+          <div class="ob-actions">
+            <button class="btn btn-primary" onclick="goStep(2)">Continue →</button>
+          </div>
+        </div>
+        <!-- Step 2 -->
+        <div class="ob-step" id="os2">
+          <div class="ob-title">⚡ Your Appliances</div>
+          <div class="ob-sub">Enter the number of each appliance — system handles watt readings automatically</div>
+          <div class="app-grid" id="app-count-grid"></div>
+          <div class="ob-actions">
+            <button class="btn btn-secondary" onclick="goStep(1)">← Back</button>
+            <button class="btn btn-primary" onclick="goStep(3)">Continue →</button>
+          </div>
+        </div>
+        <!-- Step 3 -->
+        <div class="ob-step" id="os3">
+          <div class="ob-title">✅ Review & Start</div>
+          <div class="ob-sub">Your appliances are ready. Confirm to begin tracking.</div>
+          <div class="rev-list" id="rev-list"></div>
+          <div class="ob-actions">
+            <button class="btn btn-secondary" onclick="goStep(2)">← Back</button>
+            <button class="btn btn-success" onclick="completeOnboard()">🎉 Start Tracking!</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== USER DASHBOARD ==================== -->
+  <section id="page-dashboard" class="page">
+    <div class="dash">
+      <div class="tab-bar">
+        <button class="tab-btn active" id="dtb-overview" onclick="showDTab(this,'d-overview')">📊 Overview</button>
+        <button class="tab-btn" id="dtb-daily" onclick="showDTab(this,'d-daily')">📅 Daily Entry</button>
+        <button class="tab-btn" id="dtb-history" onclick="showDTab(this,'d-history')">📋 History</button>
+        <button class="tab-btn" id="dtb-insights" onclick="showDTab(this,'d-insights')">🧠 AI Insights</button>
+      </div>
+
+      <!-- Overview -->
+      <div class="tab-pane active" id="d-overview">
+        <div class="stats-grid">
+          <div class="stat-card sc-blue">
+            <div class="s-icon">⚡</div>
+            <div class="s-val" id="st-today">0.0</div>
+            <div class="s-lbl">Today's Units (kWh)</div>
+            <div class="s-sub" id="st-today-cost"></div>
+          </div>
+          <div class="stat-card sc-orange">
+            <div class="s-icon">💰</div>
+            <div class="s-val" id="st-bill">₹0</div>
+            <div class="s-lbl">Projected Monthly Bill</div>
+            <div class="s-sub" id="st-bill-sub"></div>
+          </div>
+          <div class="stat-card sc-green">
+            <div class="s-icon">📈</div>
+            <div class="s-val" id="st-munits">0</div>
+            <div class="s-lbl">Units This Month</div>
+            <div class="s-sub" id="st-munits-sub"></div>
+          </div>
+          <div class="stat-card sc-purple">
+            <div class="s-icon">🏆</div>
+            <div class="s-val" id="st-top">—</div>
+            <div class="s-lbl">Top Energy Consumer</div>
+            <div class="s-sub" id="st-top-sub"></div>
+          </div>
+        </div>
+        <div class="charts-grid">
+          <div class="chart-card glow">
+            <div class="chart-hdr">
+              <div>
+                <div class="chart-title">Daily Usage Trend</div>
+                <div class="chart-sub">Last 14 days — kWh consumed</div>
+              </div>
+            </div>
+            <canvas id="ch-trend" height="200"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-hdr">
+              <div>
+                <div class="chart-title">Appliance Breakdown</div>
+                <div class="chart-sub">This month's share</div>
+              </div>
+            </div>
+            <canvas id="ch-pie" height="200"></canvas>
+          </div>
+        </div>
+        <div class="charts-grid-2">
+          <div class="chart-card purple-glow">
+            <div class="chart-hdr">
+              <div>
+                <div class="chart-title">💰 Bill Breakdown</div>
+                <div class="chart-sub">Current month estimate</div>
+              </div>
+            </div>
+            <div class="bill-rows" id="bill-rows"></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-hdr">
+              <div>
+                <div class="chart-title">Monthly Comparison</div>
+                <div class="chart-sub">Last 3 months</div>
+              </div>
+            </div>
+            <canvas id="ch-monthly" height="200"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily Entry -->
+      <div class="tab-pane" id="d-daily">
+        <div class="sec-title">📅 Log Today's Usage</div>
+        <div class="sec-sub">Enter hours each appliance was used today — cost is calculated in real time</div>
+        <div class="entry-hdr">
+          <div class="date-pill">📆 <span id="today-label"></span></div>
+          <div id="overwrite-warn" class="warn-msg" style="display:none">⚠️ Already logged today — submitting will
+            overwrite.</div>
+        </div>
+        <div class="live-bar">
+          <div>
+            <div class="live-val" id="lv-units">0.0</div>
+            <div class="live-lbl">kWh Estimated</div>
+          </div>
+          <div>
+            <div class="live-val" id="lv-cost">₹0</div>
+            <div class="live-lbl">Estimated Cost</div>
+          </div>
+          <div>
+            <div class="live-val" id="lv-top">—</div>
+            <div class="live-lbl">Top Consumer</div>
+          </div>
+          <div>
+            <div class="live-val" id="lv-cnt">0</div>
+            <div class="live-lbl">Active Appliances</div>
+          </div>
+        </div>
+        <div class="entry-grid" id="entry-grid"></div>
+        <div class="entry-btns">
+          <button class="btn btn-primary" onclick="saveUsage()">💾 Save Today's Usage</button>
+          <button class="btn btn-secondary btn-sm" onclick="clearEntries()" style="width:auto">🔄 Reset</button>
+        </div>
+      </div>
+
+      <!-- History -->
+      <div class="tab-pane" id="d-history">
+        <div class="sec-title">📋 Usage History</div>
+        <div class="sec-sub">Your complete daily electricity consumption records</div>
+        <div class="chart-card mb-24">
+          <canvas id="ch-hist" height="100"></canvas>
+        </div>
+        <div class="card" style="overflow-x:auto">
+          <table class="htable">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Day</th>
+                <th>Units (kWh)</th>
+                <th>Cost (₹)</th>
+                <th>Appliances</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="hist-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- AI Insights -->
+      <div class="tab-pane" id="d-insights">
+        <div class="sec-title">🧠 AI Energy Insights</div>
+        <div class="sec-sub">Intelligent suggestions based on your usage patterns</div>
+        <div class="insights-grid">
+          <div class="ins-card">
+            <div class="ins-title">💡 Smart Suggestions</div>
+            <div class="sugg-list" id="sugg-list"></div>
+          </div>
+          <div>
+            <div class="ins-card mb-24">
+              <div class="ins-title">📊 Energy Efficiency Score</div>
+              <div class="score-ring" id="score-ring">
+                <div class="s-num" id="score-num">—</div>
+                <div class="s-sc">/ 100</div>
+              </div>
+              <div class="tc" id="score-desc" style="font-size:.84rem;color:var(--txt2)"></div>
+            </div>
+            <div class="ins-card">
+              <div class="ins-title">⚡ Appliance Analysis <span style="font-size:.72rem;color:var(--txt2)">(Last 7
+                  days)</span></div>
+              <div id="app-analysis"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ADMIN DASHBOARD ==================== -->
+  <section id="page-admin" class="page">
+    <div class="dash">
+      <div class="tab-bar">
+        <button class="tab-btn active" id="atb-users" onclick="showATab(this,'a-users')">👥 Users</button>
+        <button class="tab-btn" id="atb-appl" onclick="showATab(this,'a-appl')">⚙️ Appliance DB</button>
+        <button class="tab-btn" id="atb-tariffs" onclick="showATab(this,'a-tariffs')">💰 Tariff Rates</button>
+        <button class="tab-btn" id="atb-anomalies" onclick="showATab(this,'a-anomalies')">🚨 Anomalies</button>
+      </div>
+
+      <!-- Users -->
+      <div class="tab-pane active" id="a-users">
+        <div class="stats-grid mb-24">
+          <div class="stat-card sc-blue">
+            <div class="s-icon">👤</div>
+            <div class="s-val" id="as-users">0</div>
+            <div class="s-lbl">Registered Users</div>
+          </div>
+          <div class="stat-card sc-orange">
+            <div class="s-icon">⚡</div>
+            <div class="s-val" id="as-units">0</div>
+            <div class="s-lbl">Total kWh Today</div>
+          </div>
+          <div class="stat-card sc-green">
+            <div class="s-icon">💰</div>
+            <div class="s-val" id="as-rev">₹0</div>
+            <div class="s-lbl">Est. Monthly Bills</div>
+          </div>
+          <div class="stat-card sc-purple">
+            <div class="s-icon">🚨</div>
+            <div class="s-val" id="as-anom">0</div>
+            <div class="s-lbl">Anomalies</div>
+          </div>
+        </div>
+        <div class="chart-card mb-24">
+          <div class="chart-title" style="margin-bottom:16px">📊 System Usage Trend (Last 14 Days)</div>
+          <canvas id="ch-admin-trend" height="100"></canvas>
+        </div>
+        <div class="card" style="overflow-x:auto">
+          <table class="atable">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>State</th>
+                <th>Members</th>
+                <th>Appliances</th>
+                <th>Today kWh</th>
+                <th>Month kWh</th>
+                <th>Est. Bill</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="admin-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Appliance DB -->
+      <div class="tab-pane" id="a-appl">
+        <div class="sec-title">⚙️ Appliance Watt Database</div>
+        <div class="sec-sub">Update estimated power consumption — affects all user bill calculations</div>
+        <div class="watt-grid" id="watt-grid"></div>
+        <div class="save-fab">
+          <button class="btn btn-primary btn-sm" style="width:auto" onclick="saveAppDB()">💾 Save Changes</button>
+        </div>
+      </div>
+
+      <!-- Tariffs -->
+      <div class="tab-pane" id="a-tariffs">
+        <div class="sec-title">💰 State-wise Electricity Tariff</div>
+        <div class="sec-sub">Configure ₹/kWh rates — applies to all new bill calculations</div>
+        <div class="tariff-grid" id="tariff-grid"></div>
+        <div class="save-fab">
+          <button class="btn btn-primary btn-sm" style="width:auto" onclick="saveTariffs()">💾 Save Tariffs</button>
+        </div>
+      </div>
+
+      <!-- Anomalies -->
+      <div class="tab-pane" id="a-anomalies">
+        <div class="sec-title">🚨 Anomaly Detection</div>
+        <div class="sec-sub">Users with abnormal electricity usage compared to their baseline</div>
+        <div id="anom-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    'use strict';
+    /* ============================================================
+       DATA LAYER
+       ============================================================ */
+    const DB = {
+      get(k) { try { return JSON.parse(localStorage.getItem('sea_' + k)); } catch (e) { return null; } },
+      set(k, v) { localStorage.setItem('sea_' + k, JSON.stringify(v)); }
+    };
+
+    /* ============================================================
+       STATIC DATA
+       ============================================================ */
+    const STATES = [
+      'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh',
+      'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand',
+      'Karnataka', 'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Manipur',
+      'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Punjab', 'Rajasthan',
+      'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh',
+      'Uttarakhand', 'West Bengal'
+    ];
+
+    const DEF_APPS = {
+      fan: { label: 'Ceiling Fan', watts: 70, icon: '🌀' },
+      led_bulb: { label: 'LED Bulb', watts: 9, icon: '💡' },
+      tube_light: { label: 'Tube Light', watts: 36, icon: '🔦' },
+      fridge: { label: 'Refrigerator', watts: 150, icon: '🧊' },
+      ac: { label: 'Air Conditioner', watts: 1500, icon: '❄️' },
+      tv: { label: 'Television', watts: 120, icon: '📺' },
+      washing_mach: { label: 'Washing Machine', watts: 500, icon: '🫧' },
+      geyser: { label: 'Geyser/Water Heater', watts: 2000, icon: '🚿' },
+      microwave: { label: 'Microwave', watts: 1200, icon: '📡' },
+      computer: { label: 'Computer/Laptop', watts: 80, icon: '💻' },
+      iron: { label: 'Electric Iron', watts: 1000, icon: '♨️' },
+      mixer: { label: 'Mixer/Grinder', watts: 750, icon: '🥣' }
+    };
+
+    const DEF_TARIFFS = {
+      'Andhra Pradesh': 7.25, 'Arunachal Pradesh': 5.00, 'Assam': 6.75, 'Bihar': 6.00,
+      'Chhattisgarh': 6.25, 'Delhi': 8.00, 'Goa': 5.50, 'Gujarat': 8.50, 'Haryana': 7.50,
+      'Himachal Pradesh': 5.00, 'Jharkhand': 6.50, 'Karnataka': 7.50, 'Kerala': 6.80,
+      'Madhya Pradesh': 6.50, 'Maharashtra': 9.50, 'Manipur': 5.50, 'Meghalaya': 5.00,
+      'Mizoram': 4.50, 'Nagaland': 5.00, 'Odisha': 6.25, 'Punjab': 7.00, 'Rajasthan': 7.75,
+      'Sikkim': 4.00, 'Tamil Nadu': 7.00, 'Telangana': 8.00, 'Tripura': 5.50,
+      'Uttar Pradesh': 6.50, 'Uttarakhand': 5.50, 'West Bengal': 7.25
+    };
+
+    /* ============================================================
+       SEED DATA
+       ============================================================ */
+    function seed() {
+      if (DB.get('seeded')) return;
+      const apps = [
+        { id: 'fan_1', type: 'fan', label: 'Fan 1 – Living Room', watts: 70 },
+        { id: 'fan_2', type: 'fan', label: 'Fan 2 – Bedroom', watts: 70 },
+        { id: 'fan_3', type: 'fan', label: 'Fan 3 – Kitchen', watts: 70 },
+        { id: 'led_1', type: 'led_bulb', label: 'LED Bulb 1', watts: 9 },
+        { id: 'led_2', type: 'led_bulb', label: 'LED Bulb 2', watts: 9 },
+        { id: 'led_3', type: 'led_bulb', label: 'LED Bulb 3', watts: 9 },
+        { id: 'led_4', type: 'led_bulb', label: 'LED Bulb 4', watts: 9 },
+        { id: 'led_5', type: 'led_bulb', label: 'LED Bulb 5', watts: 9 },
+        { id: 'ac_1', type: 'ac', label: 'AC – Bedroom', watts: 1500 },
+        { id: 'tv_1', type: 'tv', label: 'TV – Living Room', watts: 120 },
+        { id: 'tv_2', type: 'tv', label: 'TV – Bedroom', watts: 120 },
+        { id: 'fridge_1', type: 'fridge', label: 'Refrigerator', watts: 150 },
+        { id: 'washing_1', type: 'washing_mach', label: 'Washing Machine', watts: 500 },
+        { id: 'geyser_1', type: 'geyser', label: 'Geyser', watts: 2000 }
+      ];
+      const users = [
+        {
+          id: 'admin', name: 'System Admin', email: 'admin@energy.in', password: 'admin123',
+          role: 'admin', createdAt: new Date().toISOString()
+        },
+        {
+          id: 'U001', name: 'Priya Sharma', email: 'demo@energy.in', password: 'demo123',
+          role: 'user', state: 'Tamil Nadu', members: 4, onboardingComplete: true,
+          createdAt: new Date(Date.now() - 35 * 864e5).toISOString(), appliances: apps
+        }
+      ];
+
+      const usage = [];
+      const tariff = DEF_TARIFFS['Tamil Nadu'];
+      for (let i = 29; i >= 0; i--) {
+        const d = new Date(); d.setDate(d.getDate() - i);
+        const ds = d.toISOString().split('T')[0];
+        const wkend = [0, 6].includes(d.getDay());
+        const au = {
+          fan_1: 10 + (wkend ? 2 : 0) + rnd(3), fan_2: 8 + rnd(3), fan_3: 4 + rnd(2),
+          led_1: 8, led_2: 7, led_3: 6, led_4: 5, led_5: 4,
+          ac_1: wkend ? 9 + rnd(3) : 6 + rnd(3),
+          tv_1: 4 + rnd(2), tv_2: 2 + rnd(2), fridge_1: 24,
+          washing_1: wkend ? 1 + rnd(2) : 0, geyser_1: 1 + rnd(1)
+        };
+        let tu = 0;
+        apps.forEach(a => { tu += (a.watts * (au[a.id] || 0)) / 1000; });
+        tu = +tu.toFixed(3);
+        usage.push({
+          id: `u_${ds}_U001`, userId: 'U001', date: ds, applianceUsage: au,
+          totalUnits: tu, totalCost: +(tu * tariff).toFixed(2)
+        });
+      }
+
+      DB.set('users', users);
+      DB.set('usage', usage);
+      DB.set('appDB', DEF_APPS);
+      DB.set('tariffDB', DEF_TARIFFS);
+      DB.set('seeded', true);
+    }
+    function rnd(n) { return Math.floor(Math.random() * n); }
+
+    /* ============================================================
+       STATE
+       ============================================================ */
+    let CU = null; // current user
+    let OB = {};   // onboarding data
+    let AC = {};   // appliance counts (onboarding)
+    let CH = {};   // chart instances
+
+    function getUsers() { return DB.get('users') || []; }
+    function getAllUsage() { return DB.get('usage') || []; }
+    function getAppDB() { return DB.get('appDB') || DEF_APPS; }
+    function getTDB() { return DB.get('tariffDB') || DEF_TARIFFS; }
+    function tariff(state) { return (getTDB()[state] || 7); }
+    function todays() { return new Date().toISOString().split('T')[0]; }
+    function userUsage(uid) { return getAllUsage().filter(r => r.userId === uid); }
+    function monthUsage(uid, y, m) { return userUsage(uid).filter(r => { const d = new Date(r.date); return d.getFullYear() === y && d.getMonth() + 1 === m; }); }
+    function destroyCh(id) { if (CH[id]) { try { CH[id].destroy(); } catch (e) { } delete CH[id]; } }
+
+    /* ============================================================
+       AUTH
+       ============================================================ */
+    function switchAuthTab(t) {
+      ['login', 'reg'].forEach(x => {
+        document.getElementById('at-' + x).classList.toggle('active', x === t);
+        document.getElementById('af-' + x).classList.toggle('active', x === t);
+      });
+    }
+    function fillLogin(e, p) {
+      document.getElementById('l-email').value = e;
+      document.getElementById('l-pass').value = p;
+      document.getElementById('l-email').focus();
+    }
+    function setMsg(id, txt, type) {
+      const el = document.getElementById(id);
+      el.textContent = txt; el.className = 'msg ' + (txt ? type : '');
+    }
+    function doLogin() {
+      const email = document.getElementById('l-email').value.trim().toLowerCase();
+      const pass = document.getElementById('l-pass').value;
+      if (!email || !pass) return setMsg('login-msg', 'Please fill all fields.', 'err');
+      const user = getUsers().find(u => u.email.toLowerCase() === email && u.password === pass);
+      if (!user) return setMsg('login-msg', 'Invalid email or password.', 'err');
+      CU = user;
+      setMsg('login-msg', '', '');
+      if (user.role === 'admin') { showPage('admin'); renderAdmin(); }
+      else if (!user.onboardingComplete) { showPage('onboard'); initOnboard(); }
+      else { showPage('dashboard'); renderDash(); }
+      updateNav();
+    }
+    function doRegister() {
+      const name = document.getElementById('r-name').value.trim();
+      const email = document.getElementById('r-email').value.trim().toLowerCase();
+      const pass = document.getElementById('r-pass').value;
+      const state = document.getElementById('r-state').value;
+      const mem = parseInt(document.getElementById('r-mem').value) || 4;
+      if (!name || !email || !pass || !state) return setMsg('reg-msg', 'Please fill all fields.', 'err');
+      if (pass.length < 6) return setMsg('reg-msg', 'Password must be at least 6 characters.', 'err');
+      const users = getUsers();
+      if (users.find(u => u.email.toLowerCase() === email)) return setMsg('reg-msg', 'Email already registered. Please login.', 'err');
+      const nu = {
+        id: 'U' + Date.now(), name, email, password: pass, role: 'user',
+        state, members: mem, onboardingComplete: false,
+        createdAt: new Date().toISOString(), appliances: []
+      };
+      users.push(nu); DB.set('users', users);
+      CU = nu;
+      showPage('onboard'); initOnboard(); updateNav();
+    }
+    function logout() {
+      CU = null;
+      Object.values(CH).forEach(c => { try { c.destroy(); } catch (e) { } });
+      CH = {};
+      showPage('auth');
+      document.getElementById('navbar').classList.remove('vis');
+    }
+
+    /* ============================================================
+       ROUTING
+       ============================================================ */
+    function showPage(name) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      const el = document.getElementById('page-' + name);
+      if (el) el.classList.add('active');
+      if (name !== 'auth') document.getElementById('navbar').classList.add('vis');
+    }
+    function updateNav() {
+      if (!CU) return;
+      document.getElementById('nav-nm').textContent = CU.name;
+      document.getElementById('nav-loc').textContent = CU.role === 'admin' ? '🛠️ Administrator'
+        : `📍 ${CU.state || 'India'} · ${CU.members || 0} members`;
+      const ini = CU.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+      document.getElementById('nav-av').textContent = ini;
+    }
+
+    /* ============================================================
+       ONBOARDING
+       ============================================================ */
+    function initOnboard() {
+      fillSelect('ob-state', CU.state);
+      fillSelect('r-state', '');
+      if (CU.name) document.getElementById('ob-name').value = CU.name;
+      if (CU.members) document.getElementById('ob-mem').value = CU.members;
+      refreshTariffHint();
+      buildAppCountGrid();
+      setStep(1);
+    }
+    function refreshTariffHint() {
+      const state = document.getElementById('ob-state').value;
+      const rate = tariff(state);
+      document.getElementById('tariff-hint').textContent = state
+        ? `⚡ Current tariff: ₹${rate.toFixed(2)}/kWh` : '';
+    }
+    function buildAppCountGrid() {
+      const adb = getAppDB();
+      const grid = document.getElementById('app-count-grid');
+      grid.innerHTML = ''; AC = {};
+      Object.entries(adb).forEach(([k, info]) => {
+        AC[k] = 0;
+        const d = document.createElement('div');
+        d.className = 'app-count-card';
+        d.innerHTML = `
+      <div class="app-icon">${info.icon}</div>
+      <div class="app-info">
+        <div class="app-name">${info.label}</div>
+        <div class="app-w">${info.watts}W</div>
+      </div>
+      <div class="cnt-ctrl">
+        <button class="cnt-btn" onclick="changeAC('${k}',-1)">−</button>
+        <span class="cnt-val" id="ac-${k}">0</span>
+        <button class="cnt-btn" onclick="changeAC('${k}',1)">+</button>
+      </div>`;
+        grid.appendChild(d);
+      });
+    }
+    function changeAC(k, d) {
+      AC[k] = Math.max(0, (AC[k] || 0) + d);
+      document.getElementById('ac-' + k).textContent = AC[k];
+    }
+    function setStep(s) {
+      [1, 2, 3].forEach(i => {
+        const dot = document.getElementById('sd' + i);
+        dot.className = 'step-dot' + (i < s ? ' done' : i === s ? ' cur' : '');
+        dot.textContent = i < s ? '✓' : i;
+        if (i < 3) document.getElementById('sl' + i).className = 'step-line' + (i < s ? ' done' : '');
+        document.getElementById('os' + i).classList.toggle('active', i === s);
+      });
+    }
+    function goStep(s) {
+      if (s === 2) {
+        const nm = document.getElementById('ob-name').value.trim();
+        const st = document.getElementById('ob-state').value;
+        if (!nm || !st) { toast('Please fill all fields.', 'err'); return; }
+        OB.name = nm; OB.state = st; OB.members = parseInt(document.getElementById('ob-mem').value) || 4;
+      }
+      if (s === 3) {
+        const tot = Object.values(AC).reduce((a, b) => a + b, 0);
+        if (tot === 0) { toast('Please add at least one appliance.', 'err'); return; }
+        buildRevList();
+      }
+      setStep(s);
+    }
+    function buildRevList() {
+      const adb = getAppDB();
+      const apps = genApps();
+      const el = document.getElementById('rev-list');
+      el.innerHTML = apps.length === 0
+        ? '<p style="color:var(--txt3)">No appliances added.</p>'
+        : apps.map(a => `
+        <div class="rev-item">
+          <span style="font-size:1.2rem">${adb[a.type]?.icon || '⚡'}</span>
+          <span class="rev-lbl">${a.label}</span>
+          <span class="rev-w">${a.watts}W</span>
+        </div>`).join('');
+    }
+    function genApps() {
+      const adb = getAppDB();
+      const apps = [];
+      Object.entries(AC).forEach(([type, cnt]) => {
+        for (let i = 1; i <= cnt; i++) {
+          const base = adb[type]?.label || type;
+          apps.push({ id: `${type}_${i}`, type, label: cnt > 1 ? `${base} ${i}` : base, watts: adb[type]?.watts || 100 });
+        }
+      });
+      return apps;
+    }
+    function completeOnboard() {
+      const apps = genApps();
+      if (apps.length === 0) { toast('Please add at least one appliance.', 'err'); return; }
+      const users = getUsers();
+      const idx = users.findIndex(u => u.id === CU.id);
+      if (idx === -1) return;
+      users[idx] = {
+        ...users[idx], name: OB.name, state: OB.state, members: OB.members,
+        appliances: apps, onboardingComplete: true
+      };
+      DB.set('users', users);
+      CU = users[idx];
+      updateNav();
+      toast('🎉 Setup complete! Welcome to SmartEnergy!', 'ok');
+      showPage('dashboard'); renderDash();
+    }
+
+    /* ============================================================
+       DASHBOARD TABS
+       ============================================================ */
+    function showDTab(btn, pane) {
+      document.querySelectorAll('#page-dashboard .tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('#page-dashboard .tab-pane').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(pane).classList.add('active');
+      if (pane === 'd-overview') renderOverview();
+      if (pane === 'd-daily') renderDailyEntry();
+      if (pane === 'd-history') renderHistory();
+      if (pane === 'd-insights') renderInsights();
+    }
+    function renderDash() {
+      renderOverview();
+      renderDailyEntry();
+    }
+
+    /* ============================================================
+       OVERVIEW
+       ============================================================ */
+    function renderOverview() {
+      if (!CU) return;
+      renderStats();
+      renderOverviewCharts();
+    }
+    function renderStats() {
+      const all = userUsage(CU.id);
+      const today = all.find(r => r.date === todays());
+      const now = new Date();
+      const month = monthUsage(CU.id, now.getFullYear(), now.getMonth() + 1);
+      const t = tariff(CU.state);
+      const mUnits = month.reduce((s, r) => s + r.totalUnits, 0);
+      const dom = now.getDate();
+      const dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      const proj = month.length > 0 ? (mUnits / dom) * dim : 0;
+      const bill = proj * t;
+      const todU = today ? today.totalUnits : 0;
+
+      // Top appliance
+      const appU = {};
+      const adb = getAppDB();
+      month.forEach(rec => {
+        (CU.appliances || []).forEach(a => {
+          const h = rec.applianceUsage?.[a.id] || 0;
+          const u = (a.watts * h) / 1000;
+          if (!appU[a.type]) appU[a.type] = 0;
+          appU[a.type] += u;
+        });
+      });
+      const top = Object.entries(appU).sort((a, b) => b[1] - a[1])[0];
+      const topLbl = top ? (adb[top[0]]?.label || top[0]).split(' ')[0] : '—';
+      const topPct = top && mUnits > 0 ? ((top[1] / mUnits) * 100).toFixed(0) : 0;
+
+      $('st-today').textContent = todU.toFixed(1);
+      $('st-today-cost').textContent = `₹${(todU * t).toFixed(2)} cost today`;
+      $('st-bill').textContent = `₹${Math.round(bill).toLocaleString('en-IN')}`;
+      $('st-bill-sub').textContent = `Based on ${proj.toFixed(0)} kWh projected`;
+      $('st-munits').textContent = mUnits.toFixed(0);
+      $('st-munits-sub').textContent = `Day ${dom} of ${dim}`;
+      $('st-top').textContent = topLbl;
+      $('st-top-sub').textContent = topPct > 0 ? `${topPct}% of monthly usage` : 'No data yet';
+
+      renderBillRows(mUnits, proj, t);
+    }
+    function renderBillRows(mUnits, proj, t) {
+      // Slab calculation
+      let energy = 0, rem = proj;
+      const slabs = [[100, 0.5], [200, 0.8], [Infinity, 1.0]];
+      let prev = 0;
+      for (const [lim, mult] of slabs) {
+        if (rem <= 0) break;
+        const use = Math.min(rem, lim - prev);
+        energy += use * t * mult; prev = lim; rem -= use;
+      }
+      const fixed = 60;
+      const total = Math.round(energy + fixed);
+      $('bill-rows').innerHTML = `
+    <div class="b-row"><span class="b-lbl">🗓️ Units this month</span><span class="b-val" style="color:var(--accent)">${mUnits.toFixed(1)} kWh</span></div>
+    <div class="b-row"><span class="b-lbl">📅 Projected monthly units</span><span class="b-val">${proj.toFixed(1)} kWh</span></div>
+    <div class="b-row"><span class="b-lbl">💸 Energy charges (slab)</span><span class="b-val">₹${Math.round(energy).toLocaleString('en-IN')}</span></div>
+    <div class="b-row"><span class="b-lbl">🔌 Fixed charges</span><span class="b-val">₹${fixed}</span></div>
+    <div class="b-row total"><span class="b-lbl">💰 Estimated Bill</span><span class="b-val">₹${total.toLocaleString('en-IN')}</span></div>`;
+    }
+    function renderOverviewCharts() {
+      if (!CU) return;
+      const all = userUsage(CU.id).sort((a, b) => a.date.localeCompare(b.date));
+      const l14 = all.slice(-14);
+      const adb = getAppDB();
+      const clrs = ['#00d4ff', '#7c3aed', '#ff6b35', '#ffd700', '#00e676', '#ff4081', '#40c4ff', '#69f0ae', '#ea80fc', '#ff6e40'];
+      const now = new Date();
+
+      // Daily trend bar
+      destroyCh('trend');
+      CH.trend = new Chart(document.getElementById('ch-trend').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: l14.map(u => { const d = new Date(u.date); return `${d.getDate()} ${d.toLocaleString('en', { month: 'short' })}`; }),
+          datasets: [{
+            label: 'kWh', data: l14.map(u => u.totalUnits),
+            backgroundColor: l14.map(u => u.totalUnits > 15 ? 'rgba(255,107,53,0.65)' : 'rgba(0,212,255,0.55)'),
+            borderColor: l14.map(u => u.totalUnits > 15 ? '#ff6b35' : '#00d4ff'),
+            borderWidth: 1, borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true, plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: 'rgba(255,255,255,0.45)', font: { size: 10 } } },
+            y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: 'rgba(255,255,255,0.45)' }, beginAtZero: true }
+          }
+        }
+      });
+
+      // Appliance doughnut
+      const mRecs = monthUsage(CU.id, now.getFullYear(), now.getMonth() + 1);
+      const appU = {};
+      mRecs.forEach(rec => {
+        (CU.appliances || []).forEach(a => {
+          const h = (rec.applianceUsage?.[a.id] || 0);
+          if (h === 0) return;
+          const lbl = adb[a.type]?.label || a.type;
+          appU[lbl] = (appU[lbl] || 0) + (a.watts * h) / 1000;
+        });
+      });
+      const sorted = Object.entries(appU).sort((a, b) => b[1] - a[1]).slice(0, 8);
+      destroyCh('pie');
+      CH.pie = new Chart(document.getElementById('ch-pie').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: sorted.map(x => x[0]),
+          datasets: [{ data: sorted.map(x => +x[1].toFixed(2)), backgroundColor: clrs, borderColor: '#050a18', borderWidth: 2 }]
+        },
+        options: {
+          responsive: true, plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { color: 'rgba(255,255,255,0.55)', font: { size: 10 }, padding: 10, boxWidth: 10 }
+            }
+          }
+        }
+      });
+
+      // Monthly comparison
+      const months = [];
+      for (let i = 2; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const m = monthUsage(CU.id, d.getFullYear(), d.getMonth() + 1);
+        months.push({ lbl: d.toLocaleString('en', { month: 'long' }), u: +m.reduce((s, r) => s + r.totalUnits, 0).toFixed(1) });
+      }
+      destroyCh('monthly');
+      CH.monthly = new Chart(document.getElementById('ch-monthly').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: months.map(m => m.lbl),
+          datasets: [{
+            label: 'kWh', data: months.map(m => m.u),
+            backgroundColor: ['rgba(124,58,237,0.55)', 'rgba(124,58,237,0.55)', 'rgba(0,212,255,0.65)'],
+            borderColor: ['#7c3aed', '#7c3aed', '#00d4ff'], borderWidth: 1, borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true, plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: 'rgba(255,255,255,0.45)' } },
+            y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: 'rgba(255,255,255,0.45)' }, beginAtZero: true }
+          }
+        }
+      });
+    }
+
+    /* ============================================================
+       DAILY ENTRY
+       ============================================================ */
+    function renderDailyEntry() {
+      if (!CU || !CU.appliances) return;
+      $('today-label').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      const existing = userUsage(CU.id).find(r => r.date === todays());
+      $('overwrite-warn').style.display = existing ? 'block' : 'none';
+      const adb = getAppDB();
+      const grid = $('entry-grid');
+      grid.innerHTML = '';
+      CU.appliances.forEach(a => {
+        const hrs = existing?.applianceUsage?.[a.id] || 0;
+        const card = document.createElement('div');
+        card.className = 'entry-card';
+        card.innerHTML = `
+      <div class="e-icon">${adb[a.type]?.icon || '⚡'}</div>
+      <div class="e-info">
+        <div class="e-name">${a.label}</div>
+        <div class="e-watts">${a.watts}W</div>
+      </div>
+      <div class="e-input">
+        <input type="number" id="h-${a.id}" min="0" max="24" step="0.5" value="${hrs}"
+          oninput="liveCalc()" onchange="liveCalc()">
+        <span>hrs</span>
+      </div>`;
+        grid.appendChild(card);
+      });
+      liveCalc();
+    }
+    function liveCalc() {
+      if (!CU || !CU.appliances) return;
+      const t = tariff(CU.state);
+      let units = 0, active = 0;
+      let topApp = { lbl: '—', u: 0 };
+      CU.appliances.forEach(a => {
+        const el = document.getElementById('h-' + a.id);
+        const h = parseFloat(el?.value) || 0;
+        const u = (a.watts * h) / 1000;
+        units += u; if (h > 0) active++;
+        if (u > topApp.u) topApp = { lbl: a.label.split('–')[0].trim().split(' ').slice(0, 2).join(' '), u };
+      });
+      $('lv-units').textContent = units.toFixed(2);
+      $('lv-cost').textContent = `₹${(units * t).toFixed(2)}`;
+      $('lv-top').textContent = topApp.lbl;
+      $('lv-cnt').textContent = active;
+    }
+    function saveUsage() {
+      if (!CU || !CU.appliances) return;
+      const t = tariff(CU.state);
+      const today = todays();
+      let units = 0;
+      const au = {};
+      CU.appliances.forEach(a => {
+        const v = parseFloat(document.getElementById('h-' + a.id)?.value) || 0;
+        au[a.id] = v; units += (a.watts * v) / 1000;
+      });
+      if (units === 0) { toast('Enter hours for at least one appliance.', 'err'); return; }
+      const all = getAllUsage();
+      const idx = all.findIndex(r => r.userId === CU.id && r.date === today);
+      const rec = {
+        id: `u_${today}_${CU.id}`, userId: CU.id, date: today,
+        applianceUsage: au, totalUnits: +units.toFixed(3), totalCost: +(units * t).toFixed(2)
+      };
+      if (idx !== -1) all[idx] = rec; else all.push(rec);
+      DB.set('usage', all);
+      toast(`✅ Saved! ${units.toFixed(2)} kWh = ₹${(units * t).toFixed(2)}`, 'ok');
+      $('overwrite-warn').style.display = 'block';
+      renderStats();
+    }
+    function clearEntries() {
+      CU.appliances?.forEach(a => { const el = document.getElementById('h-' + a.id); if (el) el.value = 0; });
+      liveCalc();
+    }
+
+    /* ============================================================
+       HISTORY
+       ============================================================ */
+    function renderHistory() {
+      if (!CU) return;
+      const all = userUsage(CU.id).sort((a, b) => b.date.localeCompare(a.date));
+      const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const body = $('hist-body');
+      if (all.length === 0) {
+        body.innerHTML = '<tr><td colspan="6"><div class="empty"><div class="e-emoji">📋</div><h3>No records yet</h3><p>Start logging your daily usage</p></div></td></tr>';
+      } else {
+        body.innerHTML = all.slice(0, 30).map(r => {
+          const d = new Date(r.date);
+          const dfmt = d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+          const appsN = Object.values(r.applianceUsage || {}).filter(h => h > 0).length;
+          let cls = 'badge-green', lbl = '✅ Normal';
+          if (r.totalUnits > 20) { cls = 'badge-red'; lbl = '⚠️ High'; }
+          else if (r.totalUnits > 12) { cls = 'badge-gold'; lbl = '🟡 Average'; }
+          return `<tr>
+        <td>${dfmt}</td><td>${days[d.getDay()]}</td>
+        <td><span class="badge ${cls}">${r.totalUnits.toFixed(2)}</span></td>
+        <td>₹${r.totalCost.toFixed(2)}</td><td>${appsN}</td>
+        <td><span class="badge ${cls}">${lbl}</span></td></tr>`;
+        }).join('');
+      }
+      // History line chart
+      const l30 = all.slice(0, 30).reverse();
+      destroyCh('hist');
+      CH.hist = new Chart(document.getElementById('ch-hist').getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: l30.map(r => { const d = new Date(r.date); return `${d.getDate()}/${d.getMonth() + 1}`; }),
+          datasets: [{
+            label: 'kWh', data: l30.map(r => r.totalUnits),
+            borderColor: '#00d4ff', backgroundColor: 'rgba(0,212,255,0.07)', fill: true,
+            tension: 0.4, pointBackgroundColor: '#00d4ff', pointRadius: 3
+          }]
+        },
+        options: {
+          responsive: true, plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: 'rgba(255,255,255,0.4)', font: { size: 10 } } },
+            y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: 'rgba(255,255,255,0.45)' }, beginAtZero: true }
+          }
+        }
+      });
+    }
+
+    /* ============================================================
+       AI INSIGHTS
+       ============================================================ */
+    function renderInsights() {
+      if (!CU) return;
+      const all = userUsage(CU.id).sort((a, b) => b.date.localeCompare(a.date));
+      const t = tariff(CU.state);
+      const adb = getAppDB();
+      if (all.length < 3) {
+        $('sugg-list').innerHTML = '<div class="empty"><div class="e-emoji">📊</div><h3>Need more data</h3><p>Log at least 3 days for AI insights</p></div>';
+        return;
+      }
+      const suggs = buildSuggestions(all, CU, t, adb);
+      $('sugg-list').innerHTML = suggs.length === 0
+        ? '<div class="sugg-item ok"><div class="sugg-ic">🎉</div><div class="sugg-txt">Excellent! Usage looks efficient.</div></div>'
+        : suggs.map(s => `
+        <div class="sugg-item ${s.type}">
+          <div class="sugg-ic">${s.icon}</div>
+          <div class="sugg-txt">${s.text}
+            ${s.save ? `<div class="sugg-save">💰 Save up to ₹${s.save}/month</div>` : ''}
+          </div>
+        </div>`).join('');
+
+      // Score
+      const avg7 = all.slice(0, 7).reduce((s, r) => s + r.totalUnits, 0) / Math.min(all.length, 7);
+      const score = Math.max(10, Math.min(100, Math.round(100 - (avg7 - 7) * 3)));
+      const ring = document.getElementById('score-ring');
+      $('score-num').textContent = score;
+      ring.className = 'score-ring ' + (score >= 70 ? 'good' : score >= 40 ? 'avg' : 'bad');
+      $('score-desc').textContent = score >= 70 ? '🌟 Excellent efficiency!' : score >= 40 ? '⚡ Room for improvement' : '🚨 High energy usage';
+
+      // Appliance analysis bars
+      const l7 = all.slice(0, 7);
+      const appT = {};
+      l7.forEach(rec => {
+        (CU.appliances || []).forEach(a => {
+          const h = (rec.applianceUsage?.[a.id] || 0);
+          const u = (a.watts * h) / 1000;
+          if (!appT[a.id]) appT[a.id] = { lbl: a.label, u: 0, w: a.watts, type: a.type };
+          appT[a.id].u += u;
+        });
+      });
+      const sApps = Object.entries(appT).sort((a, b) => b[1].u - a[1].u).slice(0, 6);
+      const maxU = sApps[0]?.[1]?.u || 1;
+      $('app-analysis').innerHTML = sApps.map(([id, info]) => {
+        const pct = Math.round((info.u / maxU) * 100);
+        const pfCls = info.w >= 1000 ? 'pf-orange' : info.w >= 200 ? 'pf-blue' : 'pf-green';
+        return `<div class="app-bar">
+      <div class="app-bar-hdr">
+        <span>${adb[info.type]?.icon || '⚡'} ${info.lbl.split('–')[0].trim()}</span>
+        <span style="color:var(--accent)">${info.u.toFixed(1)} kWh</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill ${pfCls}" style="width:${pct}%"></div></div></div>`;
+      }).join('');
+    }
+    function buildSuggestions(all, user, t, adb) {
+      const suggs = [];
+      const l7 = all.slice(0, 7);
+      if (!user.appliances || l7.length === 0) return suggs;
+
+      const typeH = {};
+      l7.forEach(rec => {
+        user.appliances.forEach(a => {
+          const h = (rec.applianceUsage?.[a.id] || 0);
+          if (!typeH[a.type]) typeH[a.type] = { total: 0, cnt: 0, w: a.watts, lbl: adb[a.type]?.label || a.type };
+          typeH[a.type].total += h; typeH[a.type].cnt += l7.length;
+        });
+      });
+
+      Object.entries(typeH).forEach(([type, info]) => {
+        const avg = info.total / l7.length;
+        if (type === 'ac' && avg > 8)
+          suggs.push({ icon: '❄️', type: 'warn', text: `AC runs ~${avg.toFixed(1)} hrs/day. Reduce by 2 hrs to save energy.`, save: Math.round(2 * t * info.w / 1000 * 30) });
+        if (type === 'geyser' && avg > 2)
+          suggs.push({ icon: '🚿', type: 'warn', text: `Geyser used ${avg.toFixed(1)} hrs/day. Set a 30-min timer for adequate hot water.`, save: Math.round((avg - 0.5) * t * info.w / 1000 * 30) });
+        if (type === 'led_bulb' && avg > 16)
+          suggs.push({ icon: '💡', type: 'info', text: `Lights on ~${avg.toFixed(1)} hrs/day. Motion sensors or timers can cut this significantly.`, save: Math.round(4 * t * info.w / 1000 * 30) });
+        if (type === 'fan' && avg > 20)
+          suggs.push({ icon: '🌀', type: 'info', text: `Fans running ${avg.toFixed(1)} hrs/day. Switch off in unoccupied rooms.`, save: Math.round(4 * t * info.w / 1000 * 30) });
+        if (type === 'iron' && avg > 1.5)
+          suggs.push({ icon: '♨️', type: 'warn', text: `Iron used heavily. Batch your ironing — one session per week saves significant energy.`, save: Math.round(1 * t * info.w / 1000 * 30) });
+        if (type === 'washing_mach' && avg > 1.2)
+          suggs.push({ icon: '🫧', type: 'info', text: `Washing machine used daily. Run full loads only and use cold water where possible.`, save: null });
+      });
+
+      // Spike detection
+      if (l7.length >= 3) {
+        const avgR = l7.reduce((s, r) => s + r.totalUnits, 0) / l7.length;
+        const prev = all.slice(7, 14);
+        if (prev.length > 0) {
+          const avgP = prev.reduce((s, r) => s + r.totalUnits, 0) / prev.length;
+          if (avgR > avgP * 1.3)
+            suggs.push({ icon: '📈', type: 'warn', text: `Usage up ${Math.round(((avgR / avgP) - 1) * 100)}% vs last week. Review high-power appliances.`, save: null });
+        }
+      }
+
+      // Off-peak tip
+      suggs.push({ icon: '🕐', type: 'ok', text: 'Shift heavy appliances (washing machine, iron) to off-peak hours (10 PM–6 AM) to reduce grid load.', save: null });
+
+      // Solar tip
+      const m30 = all.slice(0, 30).reduce((s, r) => s + r.totalUnits, 0);
+      if (m30 > 200)
+        suggs.push({ icon: '☀️', type: 'ok', text: `At ${m30.toFixed(0)} kWh/month, rooftop solar could save ₹${Math.round(m30 * t * 0.7).toLocaleString('en-IN')}/month after breakeven.`, save: null });
+
+      return suggs.slice(0, 6);
+    }
+
+    /* ============================================================
+       ADMIN
+       ============================================================ */
+    function showATab(btn, pane) {
+      document.querySelectorAll('#page-admin .tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('#page-admin .tab-pane').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(pane).classList.add('active');
+      if (pane === 'a-users') renderAdminUsers();
+      if (pane === 'a-appl') renderAdminAppl();
+      if (pane === 'a-tariffs') renderAdminTariffs();
+      if (pane === 'a-anomalies') renderAdminAnom();
+    }
+    function renderAdmin() { renderAdminUsers(); renderAdminAppl(); renderAdminTariffs(); renderAdminAnom(); }
+
+    function renderAdminUsers() {
+      const users = getUsers().filter(u => u.role !== 'admin');
+      const all = getAllUsage();
+      const now = new Date();
+      const today = todays();
+      let totDay = 0, totBill = 0, anomCnt = 0;
+
+      const rows = users.map(u => {
+        const todU = all.filter(r => r.userId === u.id && r.date === today).reduce((s, r) => s + r.totalUnits, 0);
+        const mRec = monthUsage(u.id, now.getFullYear(), now.getMonth() + 1);
+        const mU = mRec.reduce((s, r) => s + r.totalUnits, 0);
+        const t = tariff(u.state || 'Tamil Nadu');
+        const bill = mU * t;
+        totDay += todU; totBill += bill;
+        const avgD = all.filter(r => r.userId === u.id);
+        const baseAvg = avgD.length > 0 ? avgD.reduce((s, r) => s + r.totalUnits, 0) / avgD.length : 0;
+        const recAvg = mRec.length > 0 ? mU / now.getDate() : 0;
+        const isAnom = recAvg > baseAvg * 1.4 || mU > 500;
+        if (isAnom) anomCnt++;
+        return { u, todU, mU, bill, isAnom };
+      });
+
+      $('as-users').textContent = users.length;
+      $('as-units').textContent = totDay.toFixed(1);
+      $('as-rev').textContent = `₹${Math.round(totBill).toLocaleString('en-IN')}`;
+      $('as-anom').textContent = anomCnt;
+
+      $('admin-tbody').innerHTML = rows.length === 0
+        ? '<tr><td colspan="8"><div class="empty"><div class="e-emoji">👤</div><p>No users yet</p></div></td></tr>'
+        : rows.map(({ u, todU, mU, bill, isAnom }) => `<tr>
+        <td><div style="font-weight:600">${u.name}</div><div style="font-size:.74rem;color:var(--txt2)">${u.email}</div></td>
+        <td>${u.state || '—'}</td><td>${u.members || '—'}</td><td>${u.appliances?.length || 0}</td>
+        <td>${todU.toFixed(2)}</td><td>${mU.toFixed(1)}</td>
+        <td>₹${Math.round(bill).toLocaleString('en-IN')}</td>
+        <td><span class="badge ${isAnom ? 'badge-red' : 'badge-green'}">${isAnom ? '⚠️ High' : '✅ Normal'}</span></td></tr>`
+        ).join('');
+
+      // System trend
+      const allDates = [...new Set(all.map(r => r.date))].sort().slice(-14);
+      const dayTot = allDates.map(d => all.filter(r => r.date === d).reduce((s, r) => s + r.totalUnits, 0));
+      destroyCh('admin-trend');
+      CH['admin-trend'] = new Chart(document.getElementById('ch-admin-trend').getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: allDates.map(d => { const dt = new Date(d); return `${dt.getDate()}/${dt.getMonth() + 1}`; }),
+          datasets: [{
+            label: 'Total kWh', data: dayTot, borderColor: '#7c3aed',
+            backgroundColor: 'rgba(124,58,237,0.1)', fill: true, tension: 0.4, pointBackgroundColor: '#7c3aed', pointRadius: 3
+          }]
+        },
+        options: {
+          responsive: true, plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: 'rgba(255,255,255,0.4)', font: { size: 9 } } },
+            y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: 'rgba(255,255,255,0.45)' }, beginAtZero: true }
+          }
+        }
+      });
+    }
+
+    function renderAdminAppl() {
+      const adb = getAppDB();
+      $('watt-grid').innerHTML = Object.entries(adb).map(([k, info]) => `
+    <div class="watt-card">
+      <div class="watt-icon">${info.icon}</div>
+      <div class="watt-info">
+        <div class="watt-name">${info.label}</div>
+        <div class="watt-inp-row">
+          <input type="number" id="w-${k}" value="${info.watts}" min="1" max="5000">
+          <span>Watts</span>
+        </div>
+      </div>
+    </div>`).join('');
+    }
+    function saveAppDB() {
+      const adb = getAppDB();
+      Object.keys(adb).forEach(k => { const el = document.getElementById('w-' + k); if (el) adb[k].watts = parseInt(el.value) || adb[k].watts; });
+      DB.set('appDB', adb); toast('✅ Appliance database updated!', 'ok');
+    }
+
+    function renderAdminTariffs() {
+      const tdb = getTDB();
+      $('tariff-grid').innerHTML = Object.entries(tdb).map(([state, rate]) => `
+    <div class="tariff-card">
+      <div class="tariff-state">🗺️ ${state}</div>
+      <div class="tariff-inp">
+        <span>₹</span>
+        <input type="number" id="t-${state.replace(/\s+/g, '_')}" value="${rate.toFixed(2)}" min="0.5" max="20" step="0.25">
+        <span class="unit">/kWh</span>
+      </div>
+    </div>`).join('');
+    }
+    function saveTariffs() {
+      const tdb = getTDB();
+      Object.keys(tdb).forEach(state => { const el = document.getElementById('t-' + state.replace(/\s+/g, '_')); if (el) tdb[state] = parseFloat(el.value) || tdb[state]; });
+      DB.set('tariffDB', tdb); toast('✅ Tariff rates updated!', 'ok');
+    }
+
+    function renderAdminAnom() {
+      const users = getUsers().filter(u => u.role !== 'admin');
+      const all = getAllUsage();
+      const now = new Date();
+      const anoms = [];
+
+      users.forEach(u => {
+        const recs = userUsage(u.id);
+        if (recs.length < 5) return;
+        const baseAvg = recs.reduce((s, r) => s + r.totalUnits, 0) / recs.length;
+        const recent = recs.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
+        const recAvg = recent.reduce((s, r) => s + r.totalUnits, 0) / recent.length;
+        const t = tariff(u.state);
+        if (recAvg > baseAvg * 1.4)
+          anoms.push({
+            u, type: 'Usage Spike',
+            detail: `3-day avg ${recAvg.toFixed(1)} kWh is ${Math.round(((recAvg / baseAvg) - 1) * 100)}% above baseline (${baseAvg.toFixed(1)} kWh)`,
+            val: recAvg.toFixed(1), extra: `+₹${Math.round((recAvg - baseAvg) * t * 30).toLocaleString('en-IN')}/month extra`
+          });
+        const mRec = monthUsage(u.id, now.getFullYear(), now.getMonth() + 1);
+        const mUnit = mRec.reduce((s, r) => s + r.totalUnits, 0);
+        if (mUnit > 500)
+          anoms.push({
+            u, type: 'High Monthly Usage',
+            detail: `${mUnit.toFixed(0)} kWh this month — exceeds typical 250 kWh household average`,
+            val: `${mUnit.toFixed(0)}`, extra: `Est. ₹${Math.round(mUnit * t).toLocaleString('en-IN')} bill`
+          });
+      });
+
+      const el = $('anom-list');
+      el.innerHTML = anoms.length === 0
+        ? '<div class="empty"><div class="e-emoji">✅</div><h3>No anomalies detected</h3><p>All users have normal usage patterns</p></div>'
+        : anoms.map(a => `<div class="anomaly-card">
+        <div class="an-icon">🚨</div>
+        <div class="an-info">
+          <div class="an-name">${a.u.name} — <span style="color:var(--warn)">${a.type}</span></div>
+          <div class="an-detail">${a.detail}</div>
+          <div class="an-detail" style="color:var(--accent);margin-top:2px">${a.extra}</div>
+        </div>
+        <div><div class="an-val">${a.val}</div><div class="an-unit">kWh/day</div></div>
+      </div>`).join('');
+    }
+
+    /* ============================================================
+       UTILITIES
+       ============================================================ */
+    function $(id) { return document.getElementById(id); }
+    function fillSelect(id, sel) {
+      const el = $(id); if (!el) return;
+      el.innerHTML = '<option value="">Select State...</option>' +
+        STATES.map(s => `<option value="${s}"${s === sel ? ' selected' : ''}>${s}</option>`).join('');
+    }
+    let _toastT;
+    function toast(msg, type = 'ok') {
+      const el = $('toast'); el.textContent = msg; el.className = `show ${type}`;
+      clearTimeout(_toastT); _toastT = setTimeout(() => el.className = '', 3200);
+    }
+
+    /* ============================================================
+       INIT
+       ============================================================ */
+    document.addEventListener('DOMContentLoaded', () => {
+      seed();
+      fillSelect('r-state', '');
+      console.log('⚡ SmartEnergy India v1.0 — Ready');
+    });
+  </script>
+</body>
+
+</html>
